@@ -145,18 +145,39 @@ describe('MichinoekiPage', () => {
       expect(screen.getByText('2026/09/30 訪問')).toBeInTheDocument()
     })
 
-    it('各駅の行に県ごとの番号を出す（D-68）', () => {
+    it('各駅の行に紙のイラストマップの県ごとの番号を出す（D-68）', () => {
       renderPage({})
-      const aichi = screen.getByRole('region', { name: /愛知県/ })
-      const rows = within(aichi).getAllByRole('listitem')
+      const rowsIn = (prefecture: RegExp) =>
+        within(screen.getByRole('region', { name: prefecture })).getAllByRole('listitem')
+      const rows = rowsIn(/愛知県/)
       expect(rows[0]).toHaveTextContent(/^1\s*豊根グリーンポート宮嶋/)
-      expect(rows[18]).toHaveTextContent(/^19/)
-      const gifu = screen.getByRole('region', { name: /岐阜県/ })
-      expect(within(gifu).getAllByRole('listitem')[0]).toHaveTextContent(/^1\D/)
+      const gifu = rowsIn(/岐阜県/)
+      expect(gifu[0]).toHaveTextContent(/^1\s*美並/)
+      expect(gifu[5]).toHaveTextContent(/^7\s*白鳥/)
+      expect(gifu.at(-1)).toHaveTextContent(/^56\s*パレットピアおおの/)
+      const shizuoka = rowsIn(/静岡県/)
+      expect(shizuoka[4]).toHaveTextContent(/^4\s*宇津ノ谷峠（藤枝側）/)
+      expect(shizuoka[5]).toHaveTextContent(/^5\s*いっぷく処横川/)
       // 読み上げ名は今までどおり
       expect(
         within(rows[0]).getByRole('checkbox', { name: '道の駅 豊根グリーンポート宮嶋' }),
       ).toBeInTheDocument()
+    })
+
+    it('紙にない駅は番号を出さない', () => {
+      renderPage({})
+      const aichi = within(screen.getByRole('region', { name: /愛知県/ })).getAllByRole('listitem')
+      expect(aichi[18]).toHaveTextContent(/^マチテラス日進/)
+      const shizuoka = within(screen.getByRole('region', { name: /静岡/ })).getAllByRole('listitem')
+      expect(shizuoka.at(-1)).toHaveTextContent(/^そらっと牧之原/)
+    })
+
+    it('絞り込んでも紙の番号のまま', () => {
+      const shirotori = michinoeki.find((s) => s.name === '白鳥')!
+      renderPage({ [shirotori.id]: '2026-10-01' }, 'visited')
+      const rows = within(screen.getByRole('region', { name: /岐阜県/ })).getAllByRole('listitem')
+      expect(rows).toHaveLength(1)
+      expect(rows[0]).toHaveTextContent(/^7\s*白鳥/)
     })
 
     it('絞り込んでも番号は変わらない', () => {
