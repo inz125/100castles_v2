@@ -9,6 +9,8 @@ export type Michinoeki = {
   prefecture: string
   latitude: number
   longitude: number
+  /** 紙の「中部『道の駅』イラストマップ」の県ごとの番号（D-68）。紙にない駅は持たない */
+  bookNumber?: number
 }
 
 export type MichinoekiWithDistance = {

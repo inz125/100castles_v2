@@ -31,6 +31,49 @@ describe('道の駅マスタ', () => {
   })
 })
 
+describe('紙の番号（D-61・D-68）', () => {
+  const range = (from: number, to: number) =>
+    Array.from({ length: to - from + 1 }, (_, i) => from + i)
+  const bookNumbersIn = (prefecture: string) =>
+    michinoeki.filter((s) => s.prefecture === prefecture).map((s) => s.bookNumber)
+  const station = (name: string) => michinoeki.find((s) => s.name === name)!
+
+  it('愛知県は 1〜18 で、最後のマチテラス日進は紙にない', () => {
+    expect(bookNumbersIn('愛知県')).toEqual([...range(1, 18), undefined])
+  })
+
+  it('岐阜県は 1〜56 のうち、駅マスタにない 6・15・43 を除いた番号が並ぶ', () => {
+    expect(bookNumbersIn('岐阜県')).toEqual(range(1, 56).filter((n) => ![6, 15, 43].includes(n)))
+  })
+
+  it('三重県と長野県は 1〜18', () => {
+    expect(bookNumbersIn('三重県')).toEqual(range(1, 18))
+    expect(bookNumbersIn('長野県')).toEqual(range(1, 18))
+  })
+
+  it('静岡県は宇津ノ谷峠の 2 駅がどちらも 4 で、最後のそらっと牧之原は紙にない', () => {
+    expect(bookNumbersIn('静岡県')).toEqual([...range(1, 4), ...range(4, 25), undefined])
+    expect(station('宇津ノ谷峠（静岡側）').bookNumber).toBe(4)
+    expect(station('宇津ノ谷峠（藤枝側）').bookNumber).toBe(4)
+  })
+
+  it('白鳥（白山文化の里 長滝の場所）は 7、パレットピアおおのは 56', () => {
+    expect(station('白鳥').bookNumber).toBe(7)
+    expect(station('パレットピアおおの').bookNumber).toBe(56)
+  })
+
+  it('紙にない駅は番号を持たない', () => {
+    expect(station('マチテラス日進')).not.toHaveProperty('bookNumber')
+    expect(station('そらっと牧之原')).not.toHaveProperty('bookNumber')
+  })
+
+  it('駅の番号（記録のキー）と駅の数は変わらない（D-62）', () => {
+    expect(michinoeki).toHaveLength(135)
+    expect(station('白鳥').id).toBe(25)
+    expect(station('パレットピアおおの').id).toBe(72)
+  })
+})
+
 describe('nearbyMichinoeki', () => {
   const inuyama = castle('犬山城')
 
